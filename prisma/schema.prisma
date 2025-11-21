@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ServiceType {
+  PACKAGE
+  HOTEL
+  TAXI
+  HOMESTAY
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PAID
+  UNPAID
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(USER)
+  avatar    String?
+  createdAt DateTime @default(now())
+  bookings  Booking[]
+}
+
+model Package {
+  id            String   @id @default(uuid())
+  title         String
+  location      String
+  price         Float
+  durationDays  Int
+  image         String?
+  description   String
+  category      String
+  rating        Float    @default(0)
+  reviewsCount  Int      @default(0)
+  itinerary     String[] // Store as array of strings
+  createdAt     DateTime @default(now())
+}
+
+model Hotel {
+  id            String   @id @default(uuid())
+  name          String
+  location      String
+  pricePerNight Float
+  rating        Float    @default(0)
+  image         String?
+  amenities     String[]
+  description   String?
+  createdAt     DateTime @default(now())
+}
+
+model Homestay {
+  id            String   @id @default(uuid())
+  name          String
+  location      String
+  pricePerNight Float
+  rating        Float    @default(0)
+  image         String?
+  amenities     String[]
+  description   String?
+  createdAt     DateTime @default(now())
+}
+
+model Taxi {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // Sedan, SUV, Traveler
+  pricePerKm  Float
+  baseFare    Float
+  capacity    Int
+  image       String?
+  features    String[]
+  createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  serviceType   ServiceType
+  serviceId     String        // ID of the Package, Hotel, or Taxi
+  serviceName   String        // Snapshot of the service name at booking time
+  date          DateTime
+  status        BookingStatus @default(PENDING)
+  amount        Float
+  paymentStatus PaymentStatus @default(UNPAID)
+  createdAt     DateTime      @default(now())
+}
+
+model BlogPost {
+  id        String   @id @default(uuid())
+  title     String
+  excerpt   String
+  content   String
+  author    String
+  category  String
+  image     String?
+  createdAt DateTime @default(now())
+}
+
+model Otp {
+  id        String   @id @default(uuid())
+  email     String
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id        String   @id @default(uuid())
+  logo      String?
+  favicon   String?
+  siteName  String?
+  updatedAt DateTime @updatedAt
+}
