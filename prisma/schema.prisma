@@ -48,7 +48,8 @@ model Package {
   location      String
   price         Float
   durationDays  Int
-  image         String?
+  image     String?
+  slug      String?  @unique
   description   String
   category      String
   rating        Float    @default(0)
@@ -63,7 +64,9 @@ model Hotel {
   location      String
   pricePerNight Float
   rating        Float    @default(0)
+  reviews       Int      @default(0)
   image         String?
+  slug          String?  @unique
   amenities     String[]
   description   String?
   createdAt     DateTime @default(now())
@@ -75,7 +78,9 @@ model Homestay {
   location      String
   pricePerNight Float
   rating        Float    @default(0)
+  reviews       Int      @default(0)
   image         String?
+  slug          String?  @unique
   amenities     String[]
   description   String?
   createdAt     DateTime @default(now())
@@ -104,6 +109,7 @@ model Booking {
   status        BookingStatus @default(PENDING)
   amount        Float
   paymentStatus PaymentStatus @default(UNPAID)
+  details       String?       // Extra details like pickup, travelers, etc.
   createdAt     DateTime      @default(now())
 }
 
@@ -114,7 +120,9 @@ model BlogPost {
   content   String
   author    String
   category  String
+  slug      String?  @unique
   image     String?
+  date      String?  // Manual date string from frontend
   createdAt DateTime @default(now())
 }
 

@@ -9,11 +9,11 @@ export const getAllBlogPosts = async (req: Request, res: Response) => {
         query.category = { contains: category as string, mode: 'insensitive' };
     }
 
-    const blogPosts = await prisma.blogPost.findMany({
+    const blogs = await prisma.blogPost.findMany({
         where: query,
         orderBy: { createdAt: 'desc' }
     });
-    res.status(200).json({ blogPosts });
+    res.status(200).json({ blogs });
 };
 
 export const getBlogPost = async (req: Request, res: Response) => {

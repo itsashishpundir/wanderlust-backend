@@ -37,6 +37,7 @@ export const createBooking = async (req: AuthRequest, res: Response) => {
             serviceName,
             date: new Date(date),
             amount,
+            details: req.body.details,
             status: BookingStatus.PENDING,
             paymentStatus: PaymentStatus.UNPAID,
         },

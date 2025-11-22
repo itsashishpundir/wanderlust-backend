@@ -12,9 +12,9 @@ router.post('/', upload.single('image'), (req: Request, res: Response) => {
     }
     console.log('File uploaded:', req.file.filename);
 
-    // Construct full URL for the uploaded image
-    const host = req.protocol + '://' + req.get('host');
-    const imageUrl = `${host}/assets/images/${req.file.filename}`;
+    // Return relative path for frontend to consume directly
+    // Files are saved to frontend's public/assets/images, so they are available at /assets/images/...
+    const imageUrl = `/assets/images/${req.file.filename}`;
 
     return res.status(200).json({
         message: 'Image uploaded successfully',
