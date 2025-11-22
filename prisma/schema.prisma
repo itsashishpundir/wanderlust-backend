@@ -94,6 +94,7 @@ model Taxi {
   baseFare    Float
   capacity    Int
   image       String?
+  slug        String?  @unique
   features    String[]
   createdAt   DateTime @default(now())
 }

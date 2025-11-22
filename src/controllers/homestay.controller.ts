@@ -1,6 +1,15 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
+};
+
 export const getAllHomestays = async (req: Request, res: Response) => {
     const { location } = req.query;
     const query: any = {};
@@ -17,7 +26,15 @@ export const getAllHomestays = async (req: Request, res: Response) => {
 
 export const getHomestay = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const homestay = await prisma.homestay.findUnique({ where: { id } });
+    let homestay;
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+    if (isUUID) {
+        homestay = await prisma.homestay.findUnique({ where: { id } });
+    } else {
+        homestay = await prisma.homestay.findUnique({ where: { slug: id } });
+    }
+
     if (!homestay) {
         return res.status(404).json({ message: 'Homestay not found' });
     }
@@ -25,7 +42,14 @@ export const getHomestay = async (req: Request, res: Response) => {
 };
 
 export const createHomestay = async (req: Request, res: Response) => {
-    const homestay = await prisma.homestay.create({ data: req.body });
+    const { name } = req.body;
+    const slug = req.body.slug || slugify(name);
+    const homestay = await prisma.homestay.create({
+        data: {
+            ...req.body,
+            slug
+        }
+    });
     res.status(201).json({ homestay });
 };
 

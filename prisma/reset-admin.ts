@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 async function main() {
     const email = 'admin@wanderlust.com';
-    const password = 'admin123';
+    const password = 'admin@123';
 
     console.log(`Resetting password for ${email}...`);
 

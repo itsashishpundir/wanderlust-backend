@@ -1,6 +1,15 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
+};
+
 export const getAllBlogPosts = async (req: Request, res: Response) => {
     const { category } = req.query;
     const query: any = {};
@@ -18,7 +27,15 @@ export const getAllBlogPosts = async (req: Request, res: Response) => {
 
 export const getBlogPost = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const blogPost = await prisma.blogPost.findUnique({ where: { id } });
+    let blogPost;
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+    if (isUUID) {
+        blogPost = await prisma.blogPost.findUnique({ where: { id } });
+    } else {
+        blogPost = await prisma.blogPost.findUnique({ where: { slug: id } });
+    }
+
     if (!blogPost) {
         return res.status(404).json({ message: 'Blog post not found' });
     }
@@ -28,10 +45,7 @@ export const getBlogPost = async (req: Request, res: Response) => {
 export const createBlogPost = async (req: Request, res: Response) => {
     const { title, excerpt, content, author, category, image } = req.body;
 
-    // If image is not provided, it will be null/undefined, which is allowed by the schema.
-    // The frontend should handle displaying alt text or a placeholder if image is missing.
-    // However, the user request says "if doesn't have image then show alt text blog also".
-    // This implies the frontend logic, but we can ensure the backend handles the optional field correctly.
+    const slug = req.body.slug || slugify(title);
 
     const blogPost = await prisma.blogPost.create({
         data: {
@@ -40,7 +54,8 @@ export const createBlogPost = async (req: Request, res: Response) => {
             content,
             author,
             category,
-            image: image || null // Ensure it's null if empty string or undefined
+            slug,
+            image: image || null
         }
     });
     res.status(201).json({ blogPost });

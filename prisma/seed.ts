@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
     // Create Admin User
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('admin123', salt);
+    const hashedPassword = await bcrypt.hash('admin@123', salt);
 
     const admin = await prisma.user.upsert({
         where: { email: 'admin@wanderlust.com' },

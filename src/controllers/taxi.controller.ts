@@ -15,9 +15,26 @@ export const getAllTaxis = async (req: Request, res: Response) => {
     res.status(200).json({ taxis });
 };
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
+};
+
 export const getTaxi = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const taxi = await prisma.taxi.findUnique({ where: { id } });
+    let taxi;
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+    if (isUUID) {
+        taxi = await prisma.taxi.findUnique({ where: { id } });
+    } else {
+        taxi = await prisma.taxi.findUnique({ where: { slug: id } });
+    }
+
     if (!taxi) {
         return res.status(404).json({ message: 'Taxi not found' });
     }
@@ -25,7 +42,21 @@ export const getTaxi = async (req: Request, res: Response) => {
 };
 
 export const createTaxi = async (req: Request, res: Response) => {
-    const taxi = await prisma.taxi.create({ data: req.body });
+    const { name, type, pricePerKm, baseFare, capacity, image, features } = req.body;
+    const slug = req.body.slug || slugify(name);
+
+    const taxi = await prisma.taxi.create({
+        data: {
+            name,
+            type,
+            pricePerKm: parseFloat(pricePerKm),
+            baseFare: parseFloat(baseFare),
+            capacity: parseInt(capacity),
+            image,
+            features,
+            slug
+        }
+    });
     res.status(201).json({ taxi });
 };
 

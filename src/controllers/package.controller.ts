@@ -1,6 +1,15 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
+};
+
 export const getAllPackages = async (req: Request, res: Response) => {
     const { category, location } = req.query;
     const query: any = {};
@@ -20,7 +29,15 @@ export const getAllPackages = async (req: Request, res: Response) => {
 
 export const getPackage = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const pkg = await prisma.package.findUnique({ where: { id } });
+    let pkg;
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+    if (isUUID) {
+        pkg = await prisma.package.findUnique({ where: { id } });
+    } else {
+        pkg = await prisma.package.findUnique({ where: { slug: id } });
+    }
+
     if (!pkg) {
         return res.status(404).json({ message: 'Package not found' });
     }
@@ -47,6 +64,8 @@ export const createPackage = async (req: Request, res: Response) => {
             }
         }
 
+        const slug = req.body.slug || slugify(title);
+
         const pkg = await prisma.package.create({
             data: {
                 title,
@@ -58,7 +77,8 @@ export const createPackage = async (req: Request, res: Response) => {
                 rating: rating ? parseFloat(rating) : 0,
                 reviewsCount: reviewsCount ? parseInt(reviewsCount) : 0,
                 itinerary: parsedItinerary || [],
-                image: imagePath
+                image: imagePath,
+                slug
             }
         });
         res.status(201).json({ package: pkg });

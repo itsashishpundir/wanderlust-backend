@@ -1,6 +1,15 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
+};
+
 export const getAllHotels = async (req: Request, res: Response) => {
     const { location } = req.query;
     const query: any = {};
@@ -17,7 +26,15 @@ export const getAllHotels = async (req: Request, res: Response) => {
 
 export const getHotel = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const hotel = await prisma.hotel.findUnique({ where: { id } });
+    let hotel;
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+    if (isUUID) {
+        hotel = await prisma.hotel.findUnique({ where: { id } });
+    } else {
+        hotel = await prisma.hotel.findUnique({ where: { slug: id } });
+    }
+
     if (!hotel) {
         return res.status(404).json({ message: 'Hotel not found' });
     }
@@ -25,7 +42,14 @@ export const getHotel = async (req: Request, res: Response) => {
 };
 
 export const createHotel = async (req: Request, res: Response) => {
-    const hotel = await prisma.hotel.create({ data: req.body });
+    const { name } = req.body;
+    const slug = req.body.slug || slugify(name);
+    const hotel = await prisma.hotel.create({
+        data: {
+            ...req.body,
+            slug
+        }
+    });
     res.status(201).json({ hotel });
 };
 
